@@ -27,35 +27,16 @@ const userSchema = new Schema({
       // if we DO have a githubId, we do not need this field.
     },
     minlength: 8,
-  },
-  // adding a field for user roles (authorization)
-  role: {
-    type: String,
-    enum: ['user', 'admin'],
-    default: 'user'
   }
 });
 
-// Set up pre-save middleware to create password
-// Before we do an action on the database
-// of type "save" (or adding things to the DB)
-// run this code first.
 userSchema.pre("save", async function (next) {
-    console.log("Initial Password: "+ this.password)
-    // If we have a password... AND
-    // this is a New Document...
-    // or we have Modified the Password...
   if (this.password && this.isNew || this.isModified("password")) {
-    // lets make some salt rounds
     const saltRounds = 10;
-    // and then encrpyt the password before storing it.
-    // This changes the .password field in the actual Document before submitting it.
     this.password = await bcrypt.hash(this.password, saltRounds);
-    console.log("Hashed Password: "+this.password)
   }
 });
 
-// Compare the incoming password with the hashed password
 userSchema.methods.isCorrectPassword = async function (password) {
   return bcrypt.compare(password, this.password);
 };
